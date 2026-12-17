@@ -1,5 +1,7 @@
 # Standalone CAEN NDT1470 IOC for FHF1 MUSIC1
 
+Author: Irakli Keshelashvili <i.keshelashvili@gsi.de>
+
 This is a complete, independent EPICS IOC for the CAEN NDT1470 connected to
 the FHF1 MUSIC1 field cage. It communicates directly with the module through
 asyn and StreamDevice; the Python serial-to-EPICS bridge is not required. It
@@ -119,6 +121,35 @@ serial reader before starting this IOC. The MUSIC records must also remain
 disabled in the common IOC to avoid duplicate PV names.
 
 ## 4. Run
+
+### Automatic startup on the MUSIC PCs
+
+After building, run these commands as `ikeshel` on each MUSIC PC, from the
+NDT1470 project root. The first command checks the installation without starting
+anything. The second enables and starts only NHV in the `ioc_nhv` Screen session
+on port 5068. An already supervised NHV process stays running.
+
+**Each actual startup writes the configured ramp rates** (400 V/s up and
+500 V/s down). Startup does not issue a channel enable command.
+
+```bash
+./scripts/install_service.sh --dry-run
+./scripts/install_service.sh
+systemctl --user status sfrs-ioc@ioc_nhv.service
+```
+
+Use the checkout configured in `~/sfrs-mncl/config/screen_iocs.yaml` and a
+version of `~/sfrs-mncl` that supports `--project-ioc`. The installer checks
+that lingering is enabled. Run `loginctl show-user ikeshel -p Linger` to check
+for `Linger=yes`. Each host needs its own enrollment even with a shared home.
+The home directory and USB device must be available during startup.
+
+Attach with `screen -r ioc_nhv` and detach with **Ctrl+A**, then **D**.
+Use `systemctl --user stop sfrs-ioc@ioc_nhv.service` for an intentional stop.
+Exiting the supervised IOC shell triggers a restart. Do not start a second
+copy with `run.sh`.
+
+### Manual startup
 
 From the project root:
 
